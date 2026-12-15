@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Karty zdarzeń – TERMINAL-ST</title>
+<style>
+:root{color-scheme:light;--t:#008080;--td:#006666;--k:#000;--g:#eee;--s:#666;--r:#c8102e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#e3e8e8;color:var(--k);font:14px/1.4 Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
+.sheet{max-width:830px;margin:24px auto;background:#fff;padding:26px 22px;box-shadow:0 2px 14px #0003}
+h1{font-size:20px;letter-spacing:-.45px;line-height:1.15;margin:0;text-transform:uppercase}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #000;padding-bottom:14px}
+.nr{font-size:13px;font-weight:700;color:#555;margin-top:3px}.nr b{color:var(--t)}
+.poj{flex:none;display:flex;align-items:center;gap:8px;background:var(--t);color:#fff;font-weight:700;padding:5px 11px;border-radius:3px;font-size:16px}
+.poj input{width:200px;font-size:15px;font-weight:700;color:#000}
+h2{font-size:14px;margin:15px 0 4px;padding:6px 10px;background:var(--g);border:1px solid #000;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;background:#000;border:1px solid #000}
+.grid>*{background:#fff;padding:6px 7px;display:flex;align-items:center}
+.grid>label{background:#f9f9f9;font-weight:700;font-size:13px}
+.w3{grid-column:span 3}
+.times{grid-template-columns:repeat(5,1fr)}
+.times>div{display:block;padding:0}
+.times label{display:block;text-align:center;font-weight:700;font-size:13px;padding:6px 2px;background:#f9f9f9;border-bottom:1px solid #000}
+.times span{display:block;padding:6px}
+i{color:red;font-style:normal;margin-left:3px}
+input,select,textarea{width:100%;border:1px solid #bbb;border-radius:3px;background:#fff;padding:5px 6px;min-height:28px}
+textarea{display:block;height:65px;resize:vertical}
+.ta{display:block;font-weight:700;font-size:13px;margin:10px 0 3px}
+.bad{border-color:var(--r)!important;background:#fff0f1!important}
+.foot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ccc;margin-top:26px;padding-top:9px;font-size:11px;color:var(--s)}
+.foot span:last-child{font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:44px;padding:9px 18px;border:1px solid var(--t);border-radius:3px;background:#fff;color:var(--td);font-weight:700}
+.btn:hover{background:#e6f3f3}
+.btn.p{background:var(--t);color:#fff}.btn.p:hover{background:var(--td)}
+.btn.d{border-color:var(--r);color:var(--r)}
+.btn:disabled{opacity:.55;cursor:wait}
+.end{margin-left:auto}
+.msg{margin:14px 0 0;padding:10px 12px;border:1px solid var(--r);background:#fff0f1;color:#8c0b20;font-weight:700}
+.note{margin:14px 0 0;padding:9px 12px;background:#fff6dc;border:1px solid #d9a400;font-size:13px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.menu button{min-height:170px;padding:20px;border:2px solid var(--t);border-radius:4px;background:#fff;color:var(--td);font-size:22px;font-weight:700;line-height:1.2}
+.menu button:first-child{background:var(--t);color:#fff}
+.menu.eq button:first-child{background:#fff;color:var(--td)}
+.menu button:hover{background:var(--td)!important;color:#fff!important}
+.menu small{display:block;font-size:14px;font-weight:400;margin-top:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tools input{flex:1 1 220px;min-height:44px}
+.tools .btn[aria-pressed=true]{background:var(--t);color:#fff}
+.list{margin:14px 0 0;padding:0;list-style:none;border:1px solid #000}
+.list li+li{border-top:1px solid #000}
+.list button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:9px 12px;border:0;background:#fff;text-align:left}
+.list button:hover{background:#e6f3f3}
+.lamp{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #999}
+.new .lamp{background:#17b443;border-color:#0c7a2b;box-shadow:0 0 7px #17b443}
+.list b{display:block;color:var(--td);font-size:15px}
+.list small{font-size:13px;color:#444}
+.when{text-align:right;font-size:13px}
+.new .when::after{content:"NOWA";display:block;font-weight:700;color:#0c7a2b}
+.empty{margin:14px 0 0;padding:30px;text-align:center;border:1px solid #000}
+.sent{margin:0 0 16px;padding:8px 12px;background:#e6f3f3;border:1px solid var(--t);font-weight:700}
+.login{max-width:360px;margin-top:18px}.login label{display:block;font-weight:700;margin:10px 0 3px}.login input{min-height:44px;font-size:16px}
+dialog{border:1px solid #000;padding:22px;max-width:400px}dialog::backdrop{background:#0008}
+@media(max-width:640px){
+ .poj{flex:auto}
+ .sheet{margin:0;padding:16px 12px;min-height:100vh}
+ .head{flex-direction:column;align-items:stretch}.poj input{flex:1;width:auto}
+ input,select,textarea{font-size:16px;min-height:40px}
+ .grid:not(.times){grid-template-columns:minmax(0,38%) minmax(0,1fr)}.w3{grid-column:auto}
+ .times{grid-template-columns:1fr 1fr}.times>div:last-child{grid-column:span 2}
+ .menu{grid-template-columns:1fr}.menu button{min-height:120px}
+}
+@media print{
+ @page{margin:12mm}body{background:#fff}.sheet{margin:0;padding:0;box-shadow:none;max-width:none;min-height:0}
+ .noprint{display:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}textarea{resize:none}
+}
+</style>
+</head>
+<body>
+<main class="sheet" id="app"></main>
+<dialog id="dlg"><p id="dlgText"></p><div class="bar"><button class="btn" id="dlgNo">Anuluj</button><button class="btn d" id="dlgYes">Usuń kartę</button></div></dialog>
+<script>
+"use strict";
+/* ================= KONFIGURACJA =================
+   Puste pola  = karty zapisują się tylko w tej przeglądarce.
+   Uzupełnione = karty z każdego urządzenia trafiają do egzaminatora przez Firebase.
+   Egzaminator loguje się kontem e-mail z Firebase Authentication.
+
+   Reguły Realtime Database (wpisz własny adres e-mail zamiast EGZAMINATOR@EXAMPLE.PL):
+   {"rules":{"egzaminator":{
+     "karty":{
+       ".read":"auth != null && auth.token.email === 'EGZAMINATOR@EXAMPLE.PL'",
+       "$id":{".write":"(auth != null && auth.token.email === 'EGZAMINATOR@EXAMPLE.PL') || (newData.exists() && (!data.exists() || data.child('nr').val() === newData.child('nr').val()))"}},
+     "liczniki":{"$typ":{".read":true,".write":"newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"}}
+   }}}
+================================================== */
+const FIREBASE = { databaseURL: "", apiKey: "" };
+
+/* Lista w polu "Przekazano miejsce" – zmień według potrzeb */
+const PRZEKAZANO = ["Właściciel / użytkownik obiektu","Zarządca obiektu / terenu","Policja","Straż Gminna / Miejska","Zarządca drogi","Nadzór budowlany","Inna osoba / instytucja","Nie przekazano"];
+
+/* Opis pól: [klucz, etykieta, podpowiedź, wymagane, typ, szerokie] */
+const FORMS = {
+ KZ:{ name:"Karta informacyjna ze zdarzenia", sec:[
+  {t:"1. Informacje ogólne o zdarzeniu", grid:[
+   ["data","Data zdarzenia:","YYYY-MM-DD",0,"date"],["godz","Godzina zgłoszenia:","HH:MM",0,"time"],
+   ["kategoria","Kategoria:","np. Pożar"],["podrodzaj","Podrodzaj:","np. Pożar sadzy"],
+   ["sily","Dysponowane siły:","Jednostki na miejscu",0,"",1]], area:[["opis","Opis zgłoszenia / zdarzenia:","Treść zgłoszenia..."]]},
+  {t:"2. Obsada operacyjna pojazdu", grid:[["dowodca","Dowódca:",""],["kierowca","Kierowca:",""],["p1","Przodownik R1:",""],["m1","Pomocnik R1:",""],["p2","Przodownik R2:",""],["m2","Pomocnik R2:",""]]},
+  {t:"3. Czasy operacyjne (statusy)", times:[["st1","Wyjazd (St. 1)"],["st2","Na miejscu (St. 2)"],["st3","Lokalizacja (St. 3)"],["st4","Zakończenie (St. 4)"],["st5","W bazie (St. 5)"]]},
+  {t:"4. Rozpoznanie i ustalenia z miejsca zdarzenia", area:[["rozpoznanie","","Opis rozpoznania..."],["notatki","Dodatkowe Notatki / Uwagi:","Dodatkowe uwagi..."]]},
+  {t:"5. Przekazanie miejsca zdarzenia", req:1, grid:[["przekazano","Przekazano miejsce:","",1,"select",1]]}]},
+ KP:{ name:"Protokół przekazania miejsca zdarzenia", sec:[
+  {t:"1. Czas i miejsce przekazania", grid:[["czas","Data i godzina:","YYYY-MM-DD HH:MM",1,"datetime"],["adres","Lokalizacja / Adres:","Miejscowość, ulica, nr",1]]},
+  {t:"2. Strony przekazujące i przyjmujące", grid:[["przekazujacy","Przekazujący (KDR / OSP):","Imię, nazwisko, stopień",1,"",1],["przyjmujacy","Przyjmujący:","Imię, nazwisko / Instytucja / Właściciel",1,"",1],["dokument","Dokument tożsamości / Legitymacja:","Seria i numer / Nr legitymacji",1,"",1]]},
+  {t:"3. Stan miejsca zdarzenia i zalecenia", area:[["stan","Opis stanu przekazywanego obiektu / terenu:","np. Pożar ugaszony, konstrukcja zabezpieczona, pomieszczenia przewietrzone..."],["zalecenia","Sformułowane nakazy / zalecenia dla przyjmującego:","np. Zakaz wstępu do czasu przybycia nadzoru budowlanego, dozór pożarowy przez 12h...",1]]},
+  {t:"4. Uwagi i zastrzeżenia", area:[["uwagi","","Dodatkowe uwagi stron lub brak zastrzeżeń..."]]}]}
+};
+
+const $ = (s,r=document)=>r.querySelector(s), app=$("#app");
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=(n,l=2)=>String(n).padStart(l,"0");
+const nrOf=(typ,n,d=new Date())=>`${typ} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}-${typ}${pad(n,4)}`;
+const when=ts=>{const d=new Date(ts);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+
+/* ---------- zapis ---------- */
+const online=!!(FIREBASE.databaseURL&&FIREBASE.apiKey), KEY="karty-egzaminatora-v1";
+let token="", mem={karty:{},liczniki:{}}, canStore=true;
+try{localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t")}catch{canStore=false}
+const readL=()=>{ if(!canStore) return mem; const s=localStorage.getItem(KEY); return s?JSON.parse(s):{karty:{},liczniki:{}} };
+const writeL=d=>{ if(canStore) localStorage.setItem(KEY,JSON.stringify(d)); else mem=d };
+async function fb(path,method="GET",body){
+ const q=new URLSearchParams(); if(token)q.set("auth",token); if(method!=="GET")q.set("print","silent");
+ const r=await fetch(`${FIREBASE.databaseURL.replace(/\/$/,"")}/egzaminator/${path}.json?${q}`,{method,body:body===undefined?undefined:JSON.stringify(body)});
+ if(!r.ok){const e=new Error("Błąd zapisu lub odczytu ("+r.status+")");e.status=r.status;throw e}
+ return method==="GET"?r.json():null;
+}
+const store={
+ async peek(typ){return ((online?await fb("liczniki/"+typ):readL().liczniki[typ])||0)+1},
+ async take(typ){
+  if(!online){const d=readL(),n=(d.liczniki[typ]||0)+1;d.liczniki[typ]=n;writeL(d);return n}
+  for(let i=0;;i++){const n=await this.peek(typ);try{await fb("liczniki/"+typ,"PUT",n);return n}catch(e){if(i>4||!e.status)throw e}}
+ },
+ async add(c){if(online)return fb("karty/"+c.id,"PUT",c);const d=readL();d.karty[c.id]=c;writeL(d)},
+ async all(){return Object.values((online?await fb("karty"):readL().karty)||{}).sort((a,b)=>b.wyslano-a.wyslano)},
+ async seen(id){if(online)return fb("karty/"+id,"PATCH",{przeczytana:true});const d=readL();if(d.karty[id]){d.karty[id].przeczytana=true;writeL(d)}},
+ async del(id){if(online)return fb("karty/"+id,"DELETE");const d=readL();delete d.karty[id];writeL(d)}
+};
+
+/* ---------- formularz ---------- */
+const star=r=>r?"<i>*</i>":"";
+function ctl([k,l,ph,req,type]){
+ const a=`id="f-${k}" name="${k}" ${req?"data-req aria-required=\"true\"":""} data-type="${type||""}"`;
+ return type==="select"?`<select ${a}><option value="">-- Wybierz opcję --</option>${PRZEKAZANO.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`
+  :`<input ${a} placeholder="${esc(ph||"")}" autocomplete="off" ${["date","time","datetime"].includes(type)?'inputmode="numeric"':""}>`;
+}
+function formHTML(typ,nr){
+ const f=FORMS[typ];
+ return `<div class="head"><div><h1>${f.name}</h1><div class="nr">NR: <b id="nr">${esc(nr)}</b></div></div>
+ <label class="poj">POJAZD: <input name="pojazd" placeholder="np. 411[P]21" autocomplete="off"></label></div>`+
+ f.sec.map(s=>`<h2>${s.t}${star(s.req)}</h2>`+
+  (s.grid?`<div class="grid">${s.grid.map(x=>`<label for="f-${x[0]}"><span>${x[1]}${star(x[3]&&x[4]!=="select")}</span></label><div class="${x[5]?"w3":""}">${ctl(x)}</div>`).join("")}</div>`:"")+
+  (s.times?`<div class="grid times">${s.times.map(x=>`<div><label for="f-${x[0]}">${x[1]}</label><span>${ctl([x[0],x[1],"",0,"time"])}</span></div>`).join("")}</div>`:"")+
+  (s.area||[]).map(x=>(x[1]?`<label class="ta" for="f-${x[0]}">${x[1]}${star(x[3])}</label>`:"")+`<textarea id="f-${x[0]}" name="${x[0]}" placeholder="${esc(x[2])}" ${x[1]?"":`aria-label="${esc(s.t)}"`} ${x[3]?"data-req aria-required=\"true\"":""}></textarea>`).join("")).join("");
+}
+const foot=t=>`<div class="foot"><span>SYSTEM WSPOMAGANIA DOWODZENIA • TERMINAL-ST</span><span id="stat">${t}</span></div>`;
+/* 1915 -> 19:15, 20261215 -> 2026-12-15 */
+function norm(v,t){
+ v=v.trim(); const g=v.replace(/\D/g,"");
+ if(t==="time"&&/^\d{3,4}$/.test(v)){const x=g.padStart(4,"0");return x.slice(0,2)+":"+x.slice(2)}
+ if(t==="time"&&/^\d:\d\d$/.test(v))return "0"+v;
+ if(t==="date"&&/^\d{8}$/.test(v))return `${g.slice(0,4)}-${g.slice(4,6)}-${g.slice(6)}`;
+ if(t==="datetime"&&g.length===12&&/^[\d\s:-]+$/.test(v))return `${g.slice(0,4)}-${g.slice(4,6)}-${g.slice(6,8)} ${g.slice(8,10)}:${g.slice(10)}`;
+ return v;
+}
+const okTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const okDate=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);if(!m)return false;const d=new Date(+m[1],m[2]-1,+m[3]);return d.getMonth()===m[2]-1&&d.getDate()===+m[3]};
+const okFmt=(v,t)=>!v||(t==="time"?okTime(v):t==="date"?okDate(v):t==="datetime"?/^\S+ \S+$/.test(v)&&okDate(v.split(" ")[0])&&okTime(v.split(" ")[1]):true);
+
+const drafts={}; // wpisane dane zostają po powrocie do menu (do zamknięcia strony)
+function viewForm(typ){
+ app.innerHTML=`<form novalidate>${formHTML(typ,nrOf(typ,0).replace(/0000$/,"…"))}<div class="msg" role="alert" hidden></div>
+ <div class="bar noprint"><button type="button" class="btn" data-go="wypelnij">Wstecz</button><button type="button" class="btn" id="clr">Wyczyść</button><button class="btn p end">Wyślij do egzaminatora</button></div>${foot("Gotowy do wysłania")}</form>`;
+ const f=$("form"), msg=$(".msg"), els=[...f.querySelectorAll("[name]")], d=drafts[typ]||(drafts[typ]={v:{}});
+ els.forEach(e=>e.value=d.v[e.name]||"");
+ const nrEl=$("#nr");
+ if(d.nr)nrEl.textContent=d.nr; else store.peek(typ).then(n=>{if(!d.nr)nrEl.textContent=nrOf(typ,n)}).catch(()=>{});
+ f.addEventListener("input",e=>{d.v[e.target.name]=e.target.value;e.target.classList.remove("bad")});
+ f.addEventListener("focusout",e=>{const t=e.target;if(t.name&&t.dataset.type&&t.tagName==="INPUT"){t.value=norm(t.value,t.dataset.type);d.v[t.name]=t.value}});
+ $("#clr").onclick=()=>{d.v={};els.forEach(e=>{e.value="";e.classList.remove("bad")});msg.hidden=true};
+ f.addEventListener("submit",async ev=>{
+  ev.preventDefault(); msg.hidden=true;
+  els.forEach(e=>{if(e.tagName==="INPUT")e.value=norm(e.value,e.dataset.type);d.v[e.name]=e.value});
+  const miss=els.filter(e=>"req" in e.dataset&&!e.value.trim()), wrong=els.filter(e=>!okFmt(e.value,e.dataset.type)), bad=[...miss,...wrong];
+  els.forEach(e=>e.classList.toggle("bad",bad.includes(e)));
+  if(bad.length){msg.textContent=[miss.length&&"Uzupełnij pola oznaczone gwiazdką.",wrong.length&&"Popraw format daty lub godziny."].filter(Boolean).join(" ");msg.hidden=false;bad[0].focus();return}
+  const b=$(".btn.p",f); b.disabled=true; $("#clr").disabled=true; $("#stat").textContent="Wysyłanie…";
+  try{
+   if(!d.nr){const n=await store.take(typ);d.nr=nrOf(typ,n);d.id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+   const c={id:d.id,typ,nr:d.nr,wyslano:Date.now(),dane:Object.fromEntries(els.map(e=>[e.name,e.value.trim()]))};
+   await store.add(c); delete drafts[typ]; done=c; go("wyslano");
+  }catch(e){
+   msg.textContent="Nie udało się wysłać karty. Dane zostały w formularzu – sprawdź połączenie i spróbuj ponownie.";msg.hidden=false;
+   b.disabled=false;$("#clr").disabled=false;$("#stat").textContent="Nie wysłano";
+  }
+ });
+}
+
+/* ---------- widoki ---------- */
+let done=null, cards=[], current=null, filter="", query="", timer=0, view="";
+const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
+const title=(t,s)=>`<div class="head"><div><h1>${t}</h1><div class="nr">${s}</div></div></div>`;
+const localNote=()=>online?"":`<div class="note noprint">${canStore?"Tryb lokalny: karty są widoczne tylko w tej przeglądarce, na tym urządzeniu.":"Podgląd: ta przeglądarka nie pozwala na zapis, karty znikną po zamknięciu strony."}</div>`;
+const views={
+ start(){app.innerHTML=title("Karty zdarzeń","Wybierz, co chcesz zrobić")+`<div class="menu"><button data-go="wypelnij">Wypełnij kartę<small>Karta informacyjna lub protokół przekazania</small></button><button data-go="egzaminator">Karta Egzaminatora<small>Historia przesłanych kart</small></button></div>`+localNote()+foot("Gotowy")},
+ wypelnij(){app.innerHTML=title("Wypełnij kartę","Wybierz formularz")+`<div class="menu eq"><button data-go="kz">${FORMS.KZ.name}</button><button data-go="kp">${FORMS.KP.name}</button></div><div class="bar"><button class="btn" data-go="start">Strona główna</button></div>`+foot("Gotowy")},
+ kz(){viewForm("KZ")}, kp(){viewForm("KP")},
+ wyslano(){
+  if(!done)return go("start"); const o=done.typ==="KZ"?"KP":"KZ";
+  app.innerHTML=title("Karta wysłana",`NR: <b>${esc(done.nr)}</b>`)+`<p>${FORMS[done.typ].name} – przesłano do egzaminatora ${when(done.wyslano)}.</p><div class="bar"><button class="btn p" data-go="start">Strona główna</button><button class="btn" data-go="${o.toLowerCase()}">${o==="KP"?"Wypełnij protokół przekazania":"Wypełnij kartę informacyjną"}</button></div>`+localNote()+foot("Wysłano")},
+ egzaminator(){
+  if(online&&!token)return login();
+  app.innerHTML=title("Karta Egzaminatora",'Historia kart: <b id="cnt">…</b>')+`<div class="tools"><button class="btn" data-f="">Wszystkie</button><button class="btn" data-f="KZ">Karty informacyjne</button><button class="btn" data-f="KP">Protokoły</button><input type="search" id="q" aria-label="Szukaj" placeholder="Szukaj: numer, pojazd, nazwisko, adres…"></div><div id="list" aria-live="polite"></div><div class="bar"><button class="btn" data-go="start">Strona główna</button><button class="btn" id="ref">Odśwież</button>${online?'<button class="btn end" id="out">Wyloguj</button>':""}</div>`+localNote()+foot("Odbiór kart");
+  const q=$("#q");q.value=query;q.oninput=()=>{query=q.value;draw()};
+  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;draw()});
+  $("#ref").onclick=load; if(online)$("#out").onclick=()=>{token="";cards=[];current=null;route()};
+  load(); timer=setInterval(load,online?15000:3000);
+ },
+ karta(){
+  const c=current; if(!c)return go("egzaminator");
+  app.innerHTML=`<div class="sent">Przesłano: ${when(c.wyslano)}</div>`+formHTML(c.typ,c.nr)+`<div class="msg" role="alert" hidden></div><div class="bar noprint"><button class="btn" data-go="egzaminator">Wróć do historii</button><button class="btn" id="prn">Drukuj / PDF</button><button class="btn d end" id="del">Usuń</button></div>`+foot("Odebrano");
+  app.querySelectorAll("[name]").forEach(e=>{
+   const v=c.dane?.[e.name]||"";
+   if(e.tagName==="SELECT"){const i=document.createElement("input");i.id=e.id;i.value=v;i.readOnly=true;e.replaceWith(i);return}
+   e.value=v;e.readOnly=true;e.placeholder="";
+   if(e.tagName==="TEXTAREA")e.style.height=Math.max(65,e.scrollHeight+4)+"px";
+  });
+  $("#prn").onclick=()=>window.print();
+  $("#del").onclick=()=>{
+   $("#dlgText").textContent=`Usunąć ${c.nr}? Tej operacji nie można cofnąć.`;
+   $("#dlgYes").onclick=async()=>{$("#dlg").close();try{await store.del(c.id);current=null;go("egzaminator")}catch{const m=$(".msg");m.textContent="Nie udało się usunąć karty.";m.hidden=false}};
+   $("#dlg").showModal();
+  };
+ }
+};
+function login(){
+ app.innerHTML=title("Karta Egzaminatora","Logowanie")+`<form class="login"><label for="em">Adres e-mail</label><input id="em" type="email" autocomplete="username" required><label for="pw">Hasło</label><input id="pw" type="password" autocomplete="current-password" required><div class="msg" role="alert" hidden></div><div class="bar"><button type="button" class="btn" data-go="start">Wstecz</button><button class="btn p">Zaloguj</button></div></form>`+foot("Wymagane logowanie");
+ $("form").onsubmit=async e=>{e.preventDefault();const m=$(".msg");m.hidden=true;
+  try{const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(FIREBASE.apiKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("#em").value,password:$("#pw").value,returnSecureToken:true})});
+   const j=await r.json();if(!r.ok)throw 0;token=j.idToken;route()}catch{m.textContent="Nie udało się zalogować. Sprawdź e-mail, hasło i połączenie.";m.hidden=false}};
+}
+async function load(){
+ try{const a=await store.all();if(view!=="egzaminator")return;cards=a;draw()}
+ catch(e){if(view!=="egzaminator")return;
+  if(e.status===401||e.status===403){token="";clearInterval(timer);login();const m=$(".msg");m.textContent="Sesja wygasła albo to konto nie ma dostępu do historii.";m.hidden=false}
+  else $("#list").innerHTML='<div class="msg">Nie udało się pobrać kart. Sprawdź połączenie.</div>'}
+}
+let last="";
+function draw(){
+ const s=query.trim().toLowerCase();
+ const a=cards.filter(c=>(!filter||c.typ===filter)&&(!s||[c.nr,...Object.values(c.dane||{})].join(" ").toLowerCase().includes(s)));
+ app.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
+ $("#cnt").textContent=`${cards.length} (nowe: ${cards.filter(c=>!c.przeczytana).length})`;
+ const h=a.length?`<ul class="list">${a.map(c=>`<li><button data-id="${esc(c.id)}" class="${c.przeczytana?"":"new"}"><span class="lamp"></span><span><b>${esc(c.nr)}</b><small>${esc([FORMS[c.typ]?.name,c.dane?.pojazd,c.typ==="KZ"?c.dane?.kategoria:c.dane?.adres].filter(Boolean).join(" • "))}</small></span><span class="when">${when(c.wyslano)}</span></button></li>`).join("")}</ul>`:`<div class="empty">${cards.length?"Brak kart pasujących do wyszukiwania.":"Nie ma jeszcze żadnych kart. Pojawią się tu po wysłaniu formularza."}</div>`;
+ const l=$("#list"); if(h!==last||!l.innerHTML){l.innerHTML=h;last=h}
+}
+app.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]"); if(g)return go(g.dataset.go);
+ const b=e.target.closest("[data-id]"); if(b){current=cards.find(c=>c.id===b.dataset.id);if(!current.przeczytana){current.przeczytana=true;store.seen(current.id).catch(()=>{})}go("karta")}
+});
+$("#dlgNo").onclick=()=>$("#dlg").close();
+function route(){clearInterval(timer);view=location.hash.slice(1);if(!Object.hasOwn(views,view))view="start";views[view]();scrollTo(0,0)}
+addEventListener("hashchange",route); route();
+</script>
+</body>
+</html>
